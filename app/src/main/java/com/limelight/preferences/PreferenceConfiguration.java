@@ -356,6 +356,11 @@ public class PreferenceConfiguration {
     public boolean trackpadDragDropVibration;
     public int trackpadDragDropThreshold;
     public boolean trackpadSwapAxis;
+    public int trackpadScrollSpeedX;
+    public int trackpadScrollSpeedY;
+    public int trackpadAccelThreshold;
+    public int trackpadTapMoveThreshold;
+    public int trackpadTapTimeThreshold;
 
     public boolean bindAllUsb;
     public boolean mouseEmulation;
@@ -1007,6 +1012,11 @@ private static int getFramePacingValue(Context context) {
         config.trackpadDragDropVibration = prefs.getBoolean(CHECKBOX_TRACKPAD_DRAG_DROP_VIBRATION, DEFAULT_TRACKPAD_DRAG_DROP_VIBRATION);
         config.trackpadDragDropThreshold = prefs.getInt(SEEKBAR_TRACKPAD_DRAG_DROP_THRESHOLD, DEFAULT_TRACKPAD_DRAG_DROP_THRESHOLD);
         config.trackpadSwapAxis = prefs.getBoolean(CHECKBOX_TRACKPAD_SWAP_AXIS, DEFAULT_TRACKPAD_SWAP_AXIS);
+        config.trackpadScrollSpeedX = prefs.getInt("seekbar_trackpad_scroll_x", 12);
+        config.trackpadScrollSpeedY = prefs.getInt("seekbar_trackpad_scroll_y", 20);
+        config.trackpadAccelThreshold = prefs.getInt("seekbar_trackpad_accel_threshold", 24);
+        config.trackpadTapMoveThreshold = prefs.getInt("seekbar_trackpad_tap_move_threshold", 65);
+        config.trackpadTapTimeThreshold = prefs.getInt("seekbar_trackpad_tap_time_threshold", 350);
 
         config.absoluteMouseMode = prefs.getBoolean(ABSOLUTE_MOUSE_MODE_PREF_STRING, DEFAULT_ABSOLUTE_MOUSE_MODE);
         config.touchpadRotation = prefs.getString(TOUCHPAD_ROTATION_PREF_STRING, DEFAULT_TOUCHPAD_ROTATION);
