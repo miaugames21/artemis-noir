@@ -50,12 +50,12 @@ public class TrackpadContext implements TouchContext {
     private float sensitivityY = 1;
     private RotationProvider rotationProvider;
 
-    private static final int TAP_MOVEMENT_THRESHOLD = 120;
-    private static final int TAP_TIME_THRESHOLD = 400;
-    private static final int CLICK_RELEASE_DELAY = TAP_TIME_THRESHOLD;
-    private static final int SCROLL_SPEED_FACTOR_X = 12;
-    private static final int SCROLL_SPEED_FACTOR_Y = 20;
-    private static final double ACCELERATION_THRESHOLD = 24.0;
+    private int TAP_MOVEMENT_THRESHOLD = 65;
+    private int TAP_TIME_THRESHOLD = 350;
+    private int CLICK_RELEASE_DELAY = TAP_TIME_THRESHOLD;
+    private int SCROLL_SPEED_FACTOR_X = 12;
+    private int SCROLL_SPEED_FACTOR_Y = 20;
+    private double ACCELERATION_THRESHOLD = 60.0;
     private static final double FLICK_FRICTION = 0.93;
     // Unit: pixels/ms.
     private static final double FLICK_THRESHOLD = 0.8;
@@ -80,6 +80,14 @@ public class TrackpadContext implements TouchContext {
                            RotationProvider rotationProvider) {
         this(conn, actionIndex, swapAxis, sensitivityX, sensitivityY);
         this.rotationProvider = rotationProvider;
+    }
+    public void setCustomTuning(int tapMove, int tapTime, int scrollX, int scrollY, int accel) {
+        this.TAP_MOVEMENT_THRESHOLD = tapMove;
+        this.TAP_TIME_THRESHOLD = tapTime;
+        this.CLICK_RELEASE_DELAY = tapTime;
+        this.SCROLL_SPEED_FACTOR_X = scrollX;
+        this.SCROLL_SPEED_FACTOR_Y = scrollY;
+        this.ACCELERATION_THRESHOLD = (double) accel;
     }
 
     private final Runnable scrollTransitionRunnable = new Runnable() {
