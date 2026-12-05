@@ -846,6 +846,39 @@ public class StreamSettings extends AppCompatActivity {
                 });
             }
 
+            _pref = findPreference("export_all_settings");
+            if (_pref != null) {
+                _pref.setOnPreferenceClickListener(preference -> {
+                    File dir = new File(requireActivity().getExternalCacheDir(), "export_settings");
+                    if (!dir.exists()) {
+                        dir.mkdir();
+                    }
+                    File outFile = getAllJsonData(dir);
+                    if (outFile == null) {
+                        Toast.makeText(requireActivity(), "Error al exportar configuración", Toast.LENGTH_SHORT).show();
+                        return false;
+                    }
+                    String authority = BuildConfig.APPLICATION_ID + ".fileprovider";
+                    Uri uri = FileProvider.getUriForFile(requireActivity(), authority, outFile);
+                    Intent intent = new Intent(Intent.ACTION_SEND);
+                    intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                    intent.putExtra(Intent.EXTRA_STREAM, uri);
+                    intent.setType("application/json");
+                    startActivity(Intent.createChooser(intent, "Guardar configuración de Artemis"));
+                    return false;
+                });
+            }
+
+            _pref = findPreference("import_all_settings");
+            if (_pref != null) {
+                _pref.setOnPreferenceClickListener(preference -> {
+                    Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                    intent.addCategory(Intent.CATEGORY_OPENABLE);
+                    intent.setType("*/*");
+                    startActivityForResult(intent, READ_REQUEST_ALL_SETTINGS_CODE);
+                    return false;
+                });
+            }
             _pref = findPreference("pref_debug_info");
             if (_pref != null) {
                 _pref.setOnPreferenceClickListener(new Preference.OnPreferenceClickListener() {
@@ -994,6 +1027,7 @@ public class StreamSettings extends AppCompatActivity {
 
         int READ_REQUEST_CODE = 1001;
         int READ_REQUEST_SPECIAL_CODE = 1002;
+        int READ_REQUEST_ALL_SETTINGS_CODE = 1003;
 
         @Override
         public void onActivityResult(int requestCode, int resultCode, Intent data) {
@@ -1040,6 +1074,39 @@ public class StreamSettings extends AppCompatActivity {
                 } catch (Exception e) {
                     e.printStackTrace();
                     Toast.makeText(getActivity(), getString(R.string.pref_error_occurred) + e.getMessage(), Toast.LENGTH_SHORT).show();
+                }
+            }
+            if (requestCode == READ_REQUEST_ALL_SETTINGS_CODE && resultCode == Activity.RESULT_OK && data != null && data.getData() != null) {
+                try {
+                    String json = FileUriUtils.openUriForRead(getActivity(), data.getData());
+                    if (TextUtils.isEmpty(json)) {
+                        Toast.makeText(getActivity(), "El archivo está vacío", Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+                    JSONObject object = new JSONObject(json);
+                    SharedPreferences.Editor editor = getPrefs().edit();
+                    Iterator<String> it = object.keys();
+                    while (it.hasNext()) {
+                        String key = it.next();
+                        Object val = object.get(key);
+                        if (val instanceof Boolean) {
+                            editor.putBoolean(key, (Boolean) val);
+                        } else if (val instanceof Integer) {
+                            editor.putInt(key, (Integer) val);
+                        } else if (val instanceof Long) {
+                            editor.putLong(key, (Long) val);
+                        } else if (val instanceof Double) {
+                            editor.putFloat(key, ((Double) val).floatValue());
+                        } else if (val instanceof String) {
+                            editor.putString(key, (String) val);
+                        }
+                    }
+                    editor.apply();
+                    reloadSettings();
+                    Toast.makeText(getActivity(), "Configuración restaurada con éxito", Toast.LENGTH_SHORT).show();
+                } catch (Exception e) {
+                    e.printStackTrace();
+                    Toast.makeText(getActivity(), "Error al importar: " + e.getMessage(), Toast.LENGTH_LONG).show();
                 }
             }
         }
