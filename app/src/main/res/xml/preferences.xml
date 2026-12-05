@@ -458,6 +458,56 @@
             android:summary="@string/summary_trackpad_swap_axis"
             android:title="@string/title_trackpad_swap_axis"
             app:iconSpaceReserved="false" />
+		<com.limelight.preferences.SeekBarPreference
+         android:defaultValue="20"
+         android:key="seekbar_trackpad_scroll_y"
+         android:max="50"
+         android:summary="Velocidad del scroll vertical con dos dedos"
+         android:text="x"
+         android:title="Trackpad: Scroll Vertical (Y)"
+         app:iconSpaceReserved="false"
+         seekbar:min="1"
+         seekbar:step="1" />
+     <com.limelight.preferences.SeekBarPreference
+         android:defaultValue="12"
+         android:key="seekbar_trackpad_scroll_x"
+         android:max="50"
+         android:summary="Velocidad del scroll horizontal con dos dedos"
+         android:text="x"
+         android:title="Trackpad: Scroll Horizontal (X)"
+         app:iconSpaceReserved="false"
+         seekbar:min="1"
+         seekbar:step="1" />
+     <com.limelight.preferences.SeekBarPreference
+         android:defaultValue="24"
+         android:key="seekbar_trackpad_accel_threshold"
+         android:max="100"
+         android:summary="Más alto = cursor más lento y menos aceleración"
+         android:text=""
+         android:title="Trackpad: Umbral de Aceleración"
+         app:iconSpaceReserved="false"
+         seekbar:min="1"
+         seekbar:step="1" />
+     <com.limelight.preferences.SeekBarPreference
+         android:defaultValue="65"
+         android:key="seekbar_trackpad_tap_move_threshold"
+         android:max="300"
+         android:summary="Tolerancia de movimiento al hacer tap (px)"
+         android:text="px"
+         android:title="Trackpad: Margen de Tap"
+         app:iconSpaceReserved="false"
+         seekbar:min="10"
+         seekbar:step="5" />
+     <com.limelight.preferences.SeekBarPreference
+         android:defaultValue="350"
+         android:key="seekbar_trackpad_tap_time_threshold"
+         android:max="800"
+         android:summary="Ventana de tiempo para doble tap y arrastrar"
+         android:text="ms"
+         android:title="Trackpad: Tiempo de Doble Tap"
+         app:iconSpaceReserved="false"
+         seekbar:min="100"
+         seekbar:step="10" />
         <CheckBoxPreference
             android:defaultValue="true"
             android:key="checkbox_force_qwerty"
@@ -1037,4 +1087,15 @@
             android:title="@string/title_follow_update"
             app:iconSpaceReserved="false" />
     </PreferenceCategory>
+	<Preference
+         android:key="export_all_settings"
+         android:summary="Guardar todos los ajustes en un archivo JSON"
+         android:title="Exportar configuración"
+         app:iconSpaceReserved="false" />
+
+     <Preference
+         android:key="import_all_settings"
+         android:summary="Restaurar todos los ajustes desde un archivo JSON"
+         android:title="Importar configuración"
+         app:iconSpaceReserved="false" />
 </PreferenceScreen>
