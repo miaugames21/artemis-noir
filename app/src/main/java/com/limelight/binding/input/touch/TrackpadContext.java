@@ -50,12 +50,12 @@ public class TrackpadContext implements TouchContext {
     private float sensitivityY = 1;
     private RotationProvider rotationProvider;
 
-    private static final int TAP_MOVEMENT_THRESHOLD = 30;
-    private static final int TAP_TIME_THRESHOLD = 230;
+    private static final int TAP_MOVEMENT_THRESHOLD = 65;
+    private static final int TAP_TIME_THRESHOLD = 320;
     private static final int CLICK_RELEASE_DELAY = TAP_TIME_THRESHOLD;
-    private static final int SCROLL_SPEED_FACTOR_X = 2;
-    private static final int SCROLL_SPEED_FACTOR_Y = 3;
-    private static final double ACCELERATION_THRESHOLD = 8.0;
+    private static final int SCROLL_SPEED_FACTOR_X = 4;
+    private static final int SCROLL_SPEED_FACTOR_Y = 7;
+    private static final double ACCELERATION_THRESHOLD = 16.0;
     private static final double FLICK_FRICTION = 0.93;
     // Unit: pixels/ms.
     private static final double FLICK_THRESHOLD = 0.8;
