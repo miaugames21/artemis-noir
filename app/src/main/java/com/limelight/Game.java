@@ -815,9 +815,17 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         InputManager inputManager = (InputManager) getSystemService(Context.INPUT_SERVICE);
         inputManager.registerInputDeviceListener(keyboardTranslator, null);
 
-        // Initialize trackpad contexts
+       // Initialize trackpad contexts
         for (int i = 0; i < trackpadContextMap.length; i++) {
-            trackpadContextMap[i] = new TrackpadContext(conn, i, prefConfig.trackpadSwapAxis, prefConfig.trackpadSensitivityX, prefConfig.trackpadSensitivityY, this::getTouchpadRotationQuarters);
+            TrackpadContext tc = new TrackpadContext(conn, i, prefConfig.trackpadSwapAxis, prefConfig.trackpadSensitivityX, prefConfig.trackpadSensitivityY, this::getTouchpadRotationQuarters);
+            tc.setCustomTuning(
+                    prefConfig.trackpadTapMoveThreshold,
+                    prefConfig.trackpadTapTimeThreshold,
+                    prefConfig.trackpadScrollSpeedX,
+                    prefConfig.trackpadScrollSpeedY,
+                    prefConfig.trackpadAccelThreshold
+            );
+            trackpadContextMap[i] = tc;
         }
 
         if (Objects.equals(appUUID, NvApp.REMOTE_INPUT_UUID)) {
