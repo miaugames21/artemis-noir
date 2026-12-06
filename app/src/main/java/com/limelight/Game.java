@@ -2904,19 +2904,34 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                     short deltaX = (short)inputCaptureProvider.getRelativeAxisX(event);
                     short deltaY = (short)inputCaptureProvider.getRelativeAxisY(event);
 
-                    if (deltaX != 0 || deltaY != 0) {
-                        // Correct touchpads that report deltas in the wrong orientation frame
-                        // (e.g. Samsung Book Cover Keyboards on Tab S tablets)
-                        int rotationQuarters = getTouchpadRotationQuarters();
-                        if (rotationQuarters != 0) {
-                            short rotatedDeltaX = MouseDeltaRotator.rotatedX(rotationQuarters, deltaX, deltaY);
-                            deltaY = MouseDeltaRotator.rotatedY(rotationQuarters, deltaX, deltaY);
-                            deltaX = rotatedDeltaX;
+                   if (deltaX != 0 || deltaY != 0) {
+                        InputDevice dev = event.getDevice();
+                        boolean isBookCover = dev != null && (
+                                (dev.getSources() & InputDevice.SOURCE_TOUCHPAD) == InputDevice.SOURCE_TOUCHPAD ||
+                                (dev.getName() != null && (
+                                        dev.getName().toLowerCase().contains("book cover") ||
+                                        dev.getName().toLowerCase().contains("touchpad") ||
+                                        dev.getName().toLowerCase().contains("keyboard") ||
+                                        dev.getName().toLowerCase().contains("pogo") ||
+                                        dev.getName().toLowerCase().contains("sec_")
+                                ))
+                        );
+
+                        if (isBookCover) {
+                            // Correct touchpads that report deltas in the wrong orientation frame
+                            // (e.g. Samsung Book Cover Keyboards on Tab S tablets)
+                            int rotationQuarters = getTouchpadRotationQuarters();
+                            if (rotationQuarters != 0) {
+                                short rotatedDeltaX = MouseDeltaRotator.rotatedX(rotationQuarters, deltaX, deltaY);
+                                deltaY = MouseDeltaRotator.rotatedY(rotationQuarters, deltaX, deltaY);
+                                deltaX = rotatedDeltaX;
+                            }
+
+                            float scaledX = deltaX * (prefConfig.trackpadSensitivityX / 100.0f);
+                            float scaledY = deltaY * (prefConfig.trackpadSensitivityY / 100.0f);
+                            deltaX = (short) (scaledX > 0 ? Math.max(1, Math.round(scaledX)) : (scaledX < 0 ? Math.min(-1, Math.round(scaledX)) : 0));
+                            deltaY = (short) (scaledY > 0 ? Math.max(1, Math.round(scaledY)) : (scaledY < 0 ? Math.min(-1, Math.round(scaledY)) : 0));
                         }
-float scaledX = deltaX * (prefConfig.trackpadSensitivityX / 100.0f);
-                        float scaledY = deltaY * (prefConfig.trackpadSensitivityY / 100.0f);
-                        deltaX = (short) (scaledX > 0 ? Math.max(1, Math.round(scaledX)) : (scaledX < 0 ? Math.min(-1, Math.round(scaledX)) : 0));
-                        deltaY = (short) (scaledY > 0 ? Math.max(1, Math.round(scaledY)) : (scaledY < 0 ? Math.min(-1, Math.round(scaledY)) : 0));
                         if (prefConfig.absoluteMouseMode) {
                             // NB: view may be null, but we can unconditionally use streamView because we don't need to adjust
                             // relative axis deltas for the position of the streamView within the parent's coordinate system.
@@ -3056,9 +3071,27 @@ float scaledX = deltaX * (prefConfig.trackpadSensitivityX / 100.0f);
                 }
 
                 if (event.getActionMasked() == MotionEvent.ACTION_SCROLL) {
-                    // Intercambiar ejes e invertir ambos para el trackpad del Book Cover Keyboard
-                    conn.sendMouseHighResScroll((short)(event.getAxisValue(MotionEvent.AXIS_HSCROLL) * -120 * (prefConfig.trackpadScrollSpeedY / 10.0f)));
-                    conn.sendMouseHighResHScroll((short)(event.getAxisValue(MotionEvent.AXIS_VSCROLL) * -120 * (prefConfig.trackpadScrollSpeedX / 10.0f)));
+                    InputDevice dev = event.getDevice();
+                    boolean isBookCover = dev != null && (
+                            (dev.getSources() & InputDevice.SOURCE_TOUCHPAD) == InputDevice.SOURCE_TOUCHPAD ||
+                            (dev.getName() != null && (
+                                    dev.getName().toLowerCase().contains("book cover") ||
+                                    dev.getName().toLowerCase().contains("touchpad") ||
+                                    dev.getName().toLowerCase().contains("keyboard") ||
+                                    dev.getName().toLowerCase().contains("pogo") ||
+                                    dev.getName().toLowerCase().contains("sec_")
+                            ))
+                    );
+
+                    if (isBookCover) {
+                        // Intercambiar ejes e invertir ambos para el trackpad del Book Cover Keyboard
+                        conn.sendMouseHighResScroll((short)(event.getAxisValue(MotionEvent.AXIS_HSCROLL) * -120 * (prefConfig.trackpadScrollSpeedY / 10.0f)));
+                        conn.sendMouseHighResHScroll((short)(event.getAxisValue(MotionEvent.AXIS_VSCROLL) * -120 * (prefConfig.trackpadScrollSpeedX / 10.0f)));
+                    } else {
+                        // Scroll normal para ratón Bluetooth / USB
+                        conn.sendMouseHighResScroll((short)(event.getAxisValue(MotionEvent.AXIS_VSCROLL) * 120));
+                        conn.sendMouseHighResHScroll((short)(event.getAxisValue(MotionEvent.AXIS_HSCROLL) * 120));
+                    }
                 }
 
                 if ((changedButtons & MotionEvent.BUTTON_PRIMARY) != 0) {
