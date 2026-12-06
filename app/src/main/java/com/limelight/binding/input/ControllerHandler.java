@@ -2495,8 +2495,9 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
         case KeyEvent.KEYCODE_BUTTON_MODE:
             context.inputMap &= ~ControllerPacket.SPECIAL_BUTTON_FLAG;
             break;
-        case KeyEvent.KEYCODE_BUTTON_START:
+       case KeyEvent.KEYCODE_BUTTON_START:
         case KeyEvent.KEYCODE_MENU:
+            mainThreadHandler.removeCallbacks(context.mouseEmulationComboRunnable);
             context.startUpTime = event.getEventTime();
             // Sometimes we'll get a spurious key up event on controller disconnect.
             // Make sure it's real by checking that the key is actually down before taking
@@ -2507,8 +2508,6 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
                     //todo 展示快捷菜单
                     context.backMenuPending = false;
                     gestures.showGameMenu(context);
-                } else if (prefConfig.mouseEmulation) {
-                    context.toggleMouseEmulation();
                 }
             }
             context.inputMap &= ~ControllerPacket.PLAY_FLAG;
@@ -2519,6 +2518,7 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
                 break;
             }
         case KeyEvent.KEYCODE_BUTTON_SELECT:
+            mainThreadHandler.removeCallbacks(context.mouseEmulationComboRunnable);
             context.inputMap &= ~ControllerPacket.BACK_FLAG;
             break;
         case KeyEvent.KEYCODE_DPAD_LEFT:
@@ -2874,7 +2874,13 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
         default:
             return false;
         }
-
+// Mantener Start + Select por 2 segundos activa/desactiva el modo mouse
+        if (event.getRepeatCount() == 0 &&
+                (context.inputMap & ControllerPacket.PLAY_FLAG) != 0 &&
+                (context.inputMap & ControllerPacket.BACK_FLAG) != 0) {
+            mainThreadHandler.removeCallbacks(context.mouseEmulationComboRunnable);
+            mainThreadHandler.postDelayed(context.mouseEmulationComboRunnable, 2000);
+        }
         // Start+Back+LB+RB is the quit combo
         if (context.inputMap == (ControllerPacket.BACK_FLAG | ControllerPacket.PLAY_FLAG |
                                  ControllerPacket.LB_FLAG | ControllerPacket.RB_FLAG)) {
@@ -3186,7 +3192,14 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
         public long startDownTime = 0;
         public long startUpTime = 0;
         public boolean backMenuPending = false;
-
+public final Runnable mouseEmulationComboRunnable = new Runnable() {
+            @Override
+            public void run() {
+                if (prefConfig.mouseEmulation) {
+                    toggleMouseEmulation();
+                }
+            }
+        };
         public final Runnable batteryStateUpdateRunnable = new Runnable() {
             @Override
             public void run() {
@@ -3241,7 +3254,7 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
         @Override
         public void destroy() {
             super.destroy();
-
+mainThreadHandler.removeCallbacks(mouseEmulationComboRunnable);
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && vibratorManager != null) {
                 vibratorManager.cancel();
             }
