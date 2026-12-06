@@ -2913,7 +2913,10 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                             deltaY = MouseDeltaRotator.rotatedY(rotationQuarters, deltaX, deltaY);
                             deltaX = rotatedDeltaX;
                         }
-
+float scaledX = deltaX * (prefConfig.trackpadSensitivityX / 100.0f);
+                        float scaledY = deltaY * (prefConfig.trackpadSensitivityY / 100.0f);
+                        deltaX = (short) (scaledX > 0 ? Math.max(1, Math.round(scaledX)) : (scaledX < 0 ? Math.min(-1, Math.round(scaledX)) : 0));
+                        deltaY = (short) (scaledY > 0 ? Math.max(1, Math.round(scaledY)) : (scaledY < 0 ? Math.min(-1, Math.round(scaledY)) : 0));
                         if (prefConfig.absoluteMouseMode) {
                             // NB: view may be null, but we can unconditionally use streamView because we don't need to adjust
                             // relative axis deltas for the position of the streamView within the parent's coordinate system.
@@ -3054,8 +3057,8 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
 
                 if (event.getActionMasked() == MotionEvent.ACTION_SCROLL) {
                     // Send the vertical scroll packet
-                    conn.sendMouseHighResScroll((short)(event.getAxisValue(MotionEvent.AXIS_VSCROLL) * 120));
-                    conn.sendMouseHighResHScroll((short)(event.getAxisValue(MotionEvent.AXIS_HSCROLL) * 120));
+                    conn.sendMouseHighResScroll((short)(event.getAxisValue(MotionEvent.AXIS_VSCROLL) * 120 * (prefConfig.trackpadScrollSpeedY / 10.0f)));
+                    conn.sendMouseHighResHScroll((short)(event.getAxisValue(MotionEvent.AXIS_HSCROLL) * 120 * (prefConfig.trackpadScrollSpeedX / 10.0f)));
                 }
 
                 if ((changedButtons & MotionEvent.BUTTON_PRIMARY) != 0) {
