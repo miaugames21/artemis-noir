@@ -2874,12 +2874,13 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
         default:
             return false;
         }
-// Mantener Start + Select por 2 segundos activa/desactiva el modo mouse
+// Presionar Start + Select activa/desactiva el modo mouse al instante
         if (event.getRepeatCount() == 0 &&
                 (context.inputMap & ControllerPacket.PLAY_FLAG) != 0 &&
                 (context.inputMap & ControllerPacket.BACK_FLAG) != 0) {
-            mainThreadHandler.removeCallbacks(context.mouseEmulationComboRunnable);
-            mainThreadHandler.postDelayed(context.mouseEmulationComboRunnable, 2000);
+            if (prefConfig.mouseEmulation) {
+                context.toggleMouseEmulation();
+            }
         }
         // Start+Back+LB+RB is the quit combo
         if (context.inputMap == (ControllerPacket.BACK_FLAG | ControllerPacket.PLAY_FLAG |
