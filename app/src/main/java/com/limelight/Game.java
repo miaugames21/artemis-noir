@@ -3056,9 +3056,9 @@ float scaledX = deltaX * (prefConfig.trackpadSensitivityX / 100.0f);
                 }
 
                 if (event.getActionMasked() == MotionEvent.ACTION_SCROLL) {
-                    // Send the vertical scroll packet
-                    conn.sendMouseHighResScroll((short)(event.getAxisValue(MotionEvent.AXIS_VSCROLL) * 120 * (prefConfig.trackpadScrollSpeedY / 10.0f)));
-                    conn.sendMouseHighResHScroll((short)(event.getAxisValue(MotionEvent.AXIS_HSCROLL) * 120 * (prefConfig.trackpadScrollSpeedX / 10.0f)));
+                    // Intercambiar ejes para el trackpad del Book Cover Keyboard
+                    conn.sendMouseHighResScroll((short)(event.getAxisValue(MotionEvent.AXIS_HSCROLL) * 120 * (prefConfig.trackpadScrollSpeedY / 10.0f)));
+                    conn.sendMouseHighResHScroll((short)(event.getAxisValue(MotionEvent.AXIS_VSCROLL) * 120 * (prefConfig.trackpadScrollSpeedX / 10.0f)));
                 }
 
                 if ((changedButtons & MotionEvent.BUTTON_PRIMARY) != 0) {
